@@ -83,8 +83,8 @@ for(const code of [404,410]){
  await put(code+'.html','<!doctype html><html lang="'+site.editions[0].lang+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>'+escape(l.empty)+'</title>'+linkTag('stylesheet','/styles.css')+'</head><body><main><h1>'+l.empty+'</h1><p>'+msg+'</p>'+anchor('/',l.home)+'</main></body></html>');
 }
 const bots=['Googlebot','Bingbot','OAI-SearchBot','ChatGPT-User','PerplexityBot','Claude-SearchBot','Claude-User','Perplexity-User','*'];
-const agents=bots.map(b=>'User-agent: '+b).join('\n');
-await put('robots.txt',agents+'\n'+(preview?'Disallow: /':'Allow: /\nDisallow: /api/\nDisallow: /admin/')+'\n'+(preview?'':'Sitemap: '+url('/sitemap.xml'))+'\n');
+const agents=bots.filter(b=>!['GPTBot','ClaudeBot'].includes(b)).map(b=>'User-agent: '+b).join('\n');
+await put('robots.txt','User-agent: GPTBot\nUser-agent: ClaudeBot\nDisallow: /\n\n'+agents+'\n'+(preview?'Disallow: /':'Allow: /\nDisallow: /api/\nDisallow: /admin/')+'\n'+(preview?'':'Sitemap: '+url('/sitemap.xml'))+'\n');
 await put('llms.txt','# '+site.name+'\n\n'+site.editions.map(e=>'> '+e.pages[0].lead+'\n\n## '+label[e.lang]+'\n\n'+e.pages.map(p=>'- ['+p.title+']('+url(p.path)+'): '+p.description).join('\n')).join('\n\n')+'\n');
 const sitemap=xml('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">'+sitemapRows.join('\n')+'</urlset>');
 await put('sitemap.xml',sitemap); await put('sitemap.xml.gz',gzipSync(sitemap));
