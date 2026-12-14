@@ -32,10 +32,14 @@ for(const edition of site.editions) {
   const canonical=site.origin+p.path;
   assert(html.includes('rel="canonical" href="'+canonical+'"'));
   assert(sitemap.has(canonical));
+  assert(xml.includes('<loc>'+canonical+'</loc><lastmod>'+p.updated+'</lastmod>'));
+  assert(html.includes('<time datetime="'+p.updated+'">'));
   const route=routes.find(r=>r.src&&!r.continue&&!r.has&&new RegExp(r.src).test(p.path));
   assert.equal(route?.dest,p.path==='/'?'/index.html':p.path+'.html');
   if(site.editions.length>1)for(const e of site.editions)assert(html.includes('hreflang="'+e.lang+'"')&&html.includes(site.origin+e.pages[idx].path+'"'));
   const graph=JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1])['@graph'];
+  const article=graph.find(item=>item['@type']==='Article');
+  if (article) assert.equal(article.dateModified,p.updated);
   const faq=graph.find(item=>item['@type']==='FAQPage');assert.equal(faq.mainEntity[0].name,p.question);
   assert(html.includes('<h3>')&&html.includes('id="faq"'));
   for(const m of html.matchAll(/<a href="([^"]+)"/g)){

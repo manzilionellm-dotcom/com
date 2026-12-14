@@ -25,7 +25,8 @@
           "sources": [
             "fr"
           ],
-          "description": "Avant de souscrire, identifiez le vendeur, calculez le coût sur votre durée réelle d’usage et retrouvez la procédure de résiliation."
+          "description": "Avant de souscrire, identifiez le vendeur, calculez le coût sur votre durée réelle d’usage et retrouvez la procédure de résiliation.",
+          "updated": "2026-11-19"
         },
         {
           "title": "Les dossiers avant et après l’achat",
@@ -40,22 +41,24 @@
           "sources": [
             "fr"
           ],
-          "description": "Préparez vos justificatifs et identifiez la pièce utile à chaque étape de l’abonnement."
+          "description": "Préparez vos justificatifs et identifiez la pièce utile à chaque étape de l’abonnement.",
+          "updated": "2026-11-19"
         },
         {
           "title": "Calculer le coût d’un engagement",
           "lead": "Le coût d’un engagement additionne les paiements obligatoires sur sa durée, les frais initiaux et les options que vous choisissez réellement.",
           "heading": "Décomposer la promotion",
           "body": "Notez le nombre de mois remisés puis le tarif appliqué ensuite. Vérifiez si la remise suppose un paiement annuel anticipé. Relevez tout montant qui reste dû même si vous cessez d’utiliser le service.",
-          "field": "Faire le calcul sur six mois",
-          "example": "Avec un exemple de 5 € pendant deux mois puis 12 € pendant quatre mois, le total est de 58 € avant tout autre frais. Si l’offre exige douze mois, ce calcul sur six mois ne représente pas l’engagement complet.",
+          "field": "Calculer le coût réel sur six ou douze mois",
+          "example": "Prenons une offre fictive à 5 € pendant deux mois, puis 12 € par mois. Sur six mois, 2 × 5 € + 4 × 12 € = 58 €. Avec 6 € de mise en service, vous payez 64 €. Si vous devez rester douze mois, ajoutez six mois à 12 €. Le coût minimum du contrat passe à 136 €, frais inclus.",
           "question": "Qu’inscrire si un frais est inconnu ?",
           "answer": "Marquez-le comme inconnu et conservez la capture du panier. Un total incomplet ne permet pas de départager deux offres au centime près.",
           "path": "/dossiers/cout-engagement",
           "sources": [
             "fr"
           ],
-          "description": "Le coût d’un engagement additionne les paiements obligatoires sur sa durée, les frais initiaux et les options que vous choisissez réellement."
+          "description": "Le coût d’un engagement additionne les paiements obligatoires sur sa durée, les frais initiaux et les options que vous choisissez réellement.",
+          "updated": "2026-12-14"
         },
         {
           "title": "Conserver une preuve de résiliation",
@@ -70,7 +73,8 @@
           "sources": [
             "fr"
           ],
-          "description": "Une preuve exploitable identifie le contrat, la date de la demande, la réponse reçue et la fin de facturation annoncée."
+          "description": "Une preuve exploitable identifie le contrat, la date de la demande, la réponse reçue et la fin de facturation annoncée.",
+          "updated": "2026-11-19"
         },
         {
           "title": "Identifier l’éditeur avant de payer",
@@ -85,7 +89,8 @@
           "sources": [
             "fr"
           ],
-          "description": "Retrouvez le nom de l’entité qui facture et vérifiez-le dans les conditions de vente, le panier et la confirmation de commande."
+          "description": "Retrouvez le nom de l’entité qui facture et vérifiez-le dans les conditions de vente, le panier et la confirmation de commande.",
+          "updated": "2026-11-19"
         },
         {
           "title": "Comment le Bureau compare une offre",
@@ -100,7 +105,8 @@
           "sources": [
             "fr"
           ],
-          "description": "Le Bureau des abonnements examine les documents d’une offre et publie des exemples chiffrés dont chaque hypothèse est visible."
+          "description": "Le Bureau des abonnements examine les documents d’une offre et publie des exemples chiffrés dont chaque hypothèse est visible.",
+          "updated": "2026-11-19"
         }
       ]
     }

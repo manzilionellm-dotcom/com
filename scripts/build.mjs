@@ -24,7 +24,7 @@ const linkTag = (rel, href, extra='') => '<link rel="'+rel+'" href="'+escape(hre
 const schema = obj => '<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@graph':obj}).replace(/</g,'\\u003c')+'</script>';
 const faqId = (path) => url(path)+'#faq';
 const schemaFaq = p => ({'@type':'FAQPage','@id':faqId(p.path),mainEntity:[{'@type':'Question',name:p.question,acceptedAnswer:{'@type':'Answer',text:p.answer}}]});
-const dateFmt = lang => new Intl.DateTimeFormat(lang,{dateStyle:'long',timeZone:'UTC'}).format(new Date(site.date+'T00:00:00Z'));
+const dateFmt = (lang, updated) => new Intl.DateTimeFormat(lang,{dateStyle:'long',timeZone:'UTC'}).format(new Date(updated+'T00:00:00Z'));
 const xml = s => '<?xml version="1.0" encoding="UTF-8"?>\n'+s+'\n';
 await rm(output,{recursive:true,force:true}); await mkdir(files,{recursive:true});
 const routes=[];
@@ -39,6 +39,10 @@ for(const {lang,pages} of site.editions) {
   const home=pages[0], hub=pages[1], desk=pages.at(-1);
   const signature={'@type':'Organization','@id':url(desk.path)+'#author',name:'Codex',url:url(desk.path)};
   for (const [i,p] of pages.entries()) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(p.updated) ||
+        new Date(p.updated).toISOString().slice(0,10) !== p.updated || p.updated < site.date) {
+      throw new Error('Invalid editorial date for '+p.path);
+    }
     const isGuide=i>1 && i<pages.length-1;
     const alts=site.editions.map(ed=>[ed.lang,ed.pages[i].path]);
     const articleUrl=url(p.path);
@@ -48,7 +52,7 @@ for(const {lang,pages} of site.editions) {
     const graph=[schemaFaq(p)];
     if(p===home) graph.push(org,{'@type':'WebSite',name:site.name,url:url(home.path),inLanguage:lang,publisher:{'@id':org['@id']}});
     if(p!==home) graph.push(bread);
-    if(isGuide) graph.push({'@type':'Article',headline:p.title,description:p.description,dateModified:site.date+'T12:00:00+01:00',datePublished:site.date+'T12:00:00+01:00',author:signature,publisher:org,inLanguage:lang,mainEntityOfPage:articleUrl,citation:p.sources.map(s=>site.sources[s][1])});
+    if(isGuide) graph.push({'@type':'Article',headline:p.title,description:p.description,dateModified:p.updated,datePublished:site.date+'T12:00:00+01:00',author:signature,publisher:org,inLanguage:lang,mainEntityOfPage:articleUrl,citation:p.sources.map(s=>site.sources[s][1])});
     if(p===desk) graph.push({'@type':'AboutPage',url:articleUrl,about:org,author:signature});
     if(p===hub) graph.push({'@type':'CollectionPage',url:articleUrl,hasPart:pages.slice(2,-1).map(a=>({'@type':'WebPage',url:url(a.path),name:a.title}))});
     if(p.steps) graph.push({'@type':'HowTo',name:p.title,step:p.steps.map(text=>({'@type':'HowToStep',text}))});
@@ -56,7 +60,7 @@ for(const {lang,pages} of site.editions) {
     const langSwitch=alts.filter(([key])=>key!==lang).map(([key,path])=>anchor(path,label[key],' hreflang="'+key+'" lang="'+key+'"')).join('');
     const nav=[anchor(home.path,site.name,' class="brand"'),'<nav aria-label="'+l.guides+'">'+anchor(hub.path,l.guides)+anchor(desk.path,l.desk)+langSwitch+'</nav>'].join('');
     const trail=parents.length?'<nav class="crumb" aria-label="'+({en:'Breadcrumbs',fr:'Fil d’Ariane',pl:'Ścieżka strony'}[lang.slice(0,2)])+'">'+parents.map(c=>anchor(c.path,c===home?l.home:c.title)).join(' <span aria-hidden="true">/</span> ')+'</nav>':'';
-    const stamp='<div class="stamp"><span>'+l.by+' · '+anchor(desk.path,'Codex')+'</span><span>'+l.date+' · <time datetime="'+site.date+'">'+dateFmt(lang)+'</time></span></div>';
+    const stamp='<div class="stamp"><span>'+l.by+' · '+anchor(desk.path,'Codex')+'</span><span>'+l.date+' · <time datetime="'+p.updated+'">'+dateFmt(lang,p.updated)+'</time></span></div>';
     const intro='<header class="intro">'+trail+'<h1>'+escape(p.title)+'</h1><p class="lead">'+escape(p.lead)+'</p>'+stamp+'</header>';
     const instructions=p.steps?'<ol class="steps">'+p.steps.map(step=>'<li>'+escape(step)+'</li>').join('')+'</ol>':'';
     const details='<section><h2>'+escape(p.heading)+'</h2><p>'+escape(p.body)+'</p>'+instructions+'</section><section class="example"><h2>'+escape(p.field)+'</h2><p>'+escape(p.example)+'</p></section>';
@@ -74,7 +78,7 @@ for(const {lang,pages} of site.editions) {
     routes.push({src:'^/'+filename.replaceAll('.','\\.')+'$',status:308,headers:{Location:p.path}});
     siteUrls.push(articleUrl);
     const alternatives=alts.length>1?alts.map(([k,v])=>'<xhtml:link rel="alternate" hreflang="'+k+'" href="'+escape(url(v))+'"/>').join('')+'<xhtml:link rel="alternate" hreflang="x-default" href="'+escape(url(alts[0][1]))+'"/>':'';
-    sitemapRows.push('<url><loc>'+escape(articleUrl)+'</loc><lastmod>'+site.date+'</lastmod>'+alternatives+'</url>');
+    sitemapRows.push('<url><loc>'+escape(articleUrl)+'</loc><lastmod>'+p.updated+'</lastmod>'+alternatives+'</url>');
   }
 }
 const l=local[site.editions[0].lang.slice(0,2)];
