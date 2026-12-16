@@ -1,3 +1,4 @@
+import {fireTvPaths} from './fire-tv-help.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {gunzipSync} from 'node:zlib';
@@ -12,7 +13,14 @@ const sitemap=new Set(Array.from(xml.matchAll(/<loc>(.*?)<\/loc>/g),m=>m[1]));
 const all=site.editions.flatMap(e=>e.pages);
 const paths=new Set(all.map(p=>p.path));
 assert.equal(paths.size,all.length);
-assert.equal(sitemap.size,all.length);
+const fireTvHelp = await fireTvPaths();
+assert.equal(sitemap.size, all.length + fireTvHelp.length);
+for (const path of fireTvHelp) {
+  assert(!paths.has(path) && !withdrawn.includes(path), 'Conflicting Fire TV path: ' + path);
+  paths.add(path);
+  assert(sitemap.has(site.origin + path), 'Missing Fire TV guide in sitemap: ' + path);
+  assert((await read(path.slice(1))).includes('rel="canonical" href="' + site.origin + path + '"'), path);
+}
 const image=await readFile(base+'bureau.png');
 assert.equal(image.toString('hex',0,8),'89504e470d0a1a0a');
 assert.equal(image.readUInt32BE(16),1200);

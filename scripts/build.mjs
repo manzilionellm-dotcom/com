@@ -1,3 +1,4 @@
+import {buildFireTvHelp} from './fire-tv-help.mjs';
 import { readFile, writeFile, mkdir, rm } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { gzipSync } from 'node:zlib';
@@ -29,6 +30,7 @@ const xml = s => '<?xml version="1.0" encoding="UTF-8"?>\n'+s+'\n';
 await rm(output,{recursive:true,force:true}); await mkdir(files,{recursive:true});
 const image=url('/bureau.png');
 const imageAlt='Le Bureau des abonnements · Guides pratiques sur le coût total, le vendeur et la résiliation';
+await put('request-guide-s05.js',await readFile('request-guide-s05.js','utf8'));
 await put('bureau.png',await readFile('content/bureau.png'));
 function socialMeta(p,lang,isGuide){
   const card={title:p.title,description:p.description,image,'image:alt':imageAlt};
@@ -86,7 +88,7 @@ for(const {lang,pages} of site.editions) {
     const head='<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+escape(p.title)+'</title><meta name="description" content="'+escape(p.description)+'">'+(preview?'<meta name="robots" content="noindex, follow">':'<meta name="robots" content="index, follow, max-image-preview:large">')+socialMeta(p,lang,isGuide)+linkTag('canonical',articleUrl)+altTags+linkTag('stylesheet','/styles.css')+schema(graph);
     const body='<a class="skip" href="#main">'+l.skip+'</a><header class="mast">'+nav+'</header><main id="main" tabindex="-1">'+intro+(p===hub?links:'')+'<div class="columns"><article>'+details+faq+sources+'</article>'+(p===hub?'':links)+'</div></main><footer>'+anchor(home.path,site.name)+'<span>'+l.license+'</span>'+anchor(desk.path,l.desk)+anchor('https://wa.me/447307410512','WhatsApp +44 7307 410512')+'</footer>';
     const filename=p.path==='/'?'index.html':p.path.slice(1)+'.html';
-    await put(filename,'<!doctype html><html lang="'+lang+'"><head>'+head+'</head><body class="'+styleId+'">'+body+'</body></html>\n');
+    await put(filename,'<!doctype html><html lang="'+lang+'"><head>'+head+'</head><body class="'+styleId+'">'+body+(filename==='index.html'?'<script defer src="/request-guide-s05.js"></script>':'')+'</body></html>\n');
     routes.push({src:'^'+p.path+'$',dest:'/'+filename});
     if(p.path!=='/') routes.push({src:'^'+p.path+'/$',status:308,headers:{Location:p.path}});
     // Prevent a second indexable copy at the physical file address.
@@ -105,6 +107,7 @@ const bots=['Googlebot','Bingbot','OAI-SearchBot','ChatGPT-User','PerplexityBot'
 const agents=bots.filter(b=>!['GPTBot','ClaudeBot'].includes(b)).map(b=>'User-agent: '+b).join('\n');
 await put('robots.txt','User-agent: GPTBot\nUser-agent: ClaudeBot\nDisallow: /\n\n'+agents+'\n'+(preview?'Disallow: /':'Allow: /\nDisallow: /api/\nDisallow: /admin/')+'\n'+(preview?'':'Sitemap: '+url('/sitemap.xml'))+'\n');
 await put('llms.txt','# '+site.name+'\n\n'+site.editions.map(e=>'> '+e.pages[0].lead+'\n\n## '+label[e.lang]+'\n\n'+e.pages.map(p=>'- ['+p.title+']('+url(p.path)+'): '+p.description).join('\n')).join('\n\n')+"\n\n## Optional\n\n- [Sitemap](https://bestiptv-vip.com/sitemap.xml)\n");
+await buildFireTvHelp({origin: site.origin, preview, put, sitemapRows});
 const sitemap=xml('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">'+sitemapRows.join('\n')+'</urlset>');
 await put('sitemap.xml',sitemap); await put('sitemap.xml.gz',gzipSync(sitemap));
 await put(site.indexNowKey+'.txt',site.indexNowKey+'\n');
@@ -117,4 +120,4 @@ const legacyEntries = site.retiredQuery ? [{
 }]:[];
 const config={version:3,routes:[...(preview?[{src:'/(.*)',headers:{'X-Robots-Tag':'noindex, nofollow'},continue:true}]:[]),...legacyEntries,...retired,...routes,{handle:'filesystem'},{src:'/(.*)',status:404,dest:'/404.html'}]};
 await writeFile(join(output,'config.json'),JSON.stringify(config,null,2)+'\n');
-console.log(site.name+' · '+siteUrls.length+' pages · '+withdrawn.length+' withdrawn paths');
+console.log(site.name+' · '+sitemapRows.length+' pages · '+withdrawn.length+' withdrawn paths');
