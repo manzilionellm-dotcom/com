@@ -80,7 +80,11 @@ for(const {lang,pages} of site.editions) {
     const stamp='<div class="stamp"><span>'+l.by+' · '+anchor(desk.path,'Codex')+'</span><span>'+l.date+' · <time datetime="'+p.updated+'">'+dateFmt(lang,p.updated)+'</time></span></div>';
     const intro='<header class="intro">'+trail+'<h1>'+escape(p.title)+'</h1><p class="lead">'+escape(p.lead)+'</p>'+stamp+'</header>';
     const instructions=p.steps?'<ol class="steps">'+p.steps.map(step=>'<li>'+escape(step)+'</li>').join('')+'</ol>':'';
-    const details='<section><h2>'+escape(p.heading)+'</h2><p>'+escape(p.body)+'</p>'+instructions+'</section><section class="example"><h2>'+escape(p.field)+'</h2><p>'+escape(p.example)+'</p></section>';
+    const comparison=p===home ? '<table class="comparison"><caption>Exemple fictif · coût total avec frais</caption>'+
+      '<thead><tr><th scope="col">Durée</th><th scope="col">A</th><th scope="col">B</th></tr></thead>'+
+      '<tbody>'+[6,12].map(months=>'<tr><th scope="row">Exemple fictif · '+months+' mois</th><td>'+(2*5+(months-2)*12+6)+' €</td><td>'+(months*11)+' €</td></tr>').join('')+
+      '</tbody></table><p>'+anchor('/dossiers/cout-engagement','Calculer le coût de son engagement')+'</p>' : '';
+    const details='<section><h2>'+escape(p.heading)+'</h2><p>'+escape(p.body)+'</p>'+instructions+'</section><section class="example"><h2>'+escape(p.field)+'</h2><p>'+escape(p.example)+'</p>'+comparison+'</section>';
     const faq='<section id="faq"><h2>'+l.faq+'</h2><h3>'+escape(p.question)+'</h3><p>'+escape(p.answer)+'</p></section>';
     const sources='<section class="sources"><h2>'+l.source+'</h2><ul>'+p.sources.map(s=>'<li>'+anchor(site.sources[s][1],site.sources[s][0])+'</li>').join('')+'</ul></section>';
     const related=(p===home?[hub,...pages.slice(2,-1)]:p===hub?pages.slice(2,-1):[hub,...pages.slice(2,-1).filter(a=>a!==p).slice(0,2)]);
@@ -106,7 +110,7 @@ for(const code of [404,410]){
 const bots=['Googlebot','Bingbot','OAI-SearchBot','ChatGPT-User','PerplexityBot','Claude-SearchBot','Claude-User','Perplexity-User','*'];
 const agents=bots.filter(b=>!['GPTBot','ClaudeBot'].includes(b)).map(b=>'User-agent: '+b).join('\n');
 await put('robots.txt','User-agent: GPTBot\nUser-agent: ClaudeBot\nDisallow: /\n\n'+agents+'\n'+(preview?'Disallow: /':'Allow: /\nDisallow: /api/\nDisallow: /admin/')+'\n'+(preview?'':'Sitemap: '+url('/sitemap.xml'))+'\n');
-await put('llms.txt','# '+site.name+'\n\n'+site.editions.map(e=>'> '+e.pages[0].lead+'\n\n## '+label[e.lang]+'\n\n'+e.pages.map(p=>'- ['+p.title+']('+url(p.path)+'): '+p.description).join('\n')).join('\n\n')+"\n\n## Optional\n\n- [Sitemap](https://bestiptv-vip.com/sitemap.xml)\n");
+await put('llms.txt','# '+site.name+'\n\n'+site.editions.map(e=>'> '+e.pages[0].lead+'\n\n## '+label[e.lang]+'\n\n'+e.pages.map(p=>'- ['+p.title+']('+url(p.path)+'): '+p.description).join('\n')).join('\n\n')+"\n\n## Comparaison à tarifs constants\n\n- Exemple fictif sur six mois, frais inclus : A 64 €, B 66 €.\n- Exemple fictif sur douze mois, frais inclus : A 136 €, B 132 €.\n\n## Optional\n\n- [Sitemap](https://bestiptv-vip.com/sitemap.xml)\n");
 await buildFireTvHelp({origin: site.origin, preview, put, sitemapRows});
 const sitemap=xml('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">'+sitemapRows.join('\n')+'</urlset>');
 await put('sitemap.xml',sitemap); await put('sitemap.xml.gz',gzipSync(sitemap));
