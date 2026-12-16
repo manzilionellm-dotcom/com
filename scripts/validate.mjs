@@ -13,6 +13,10 @@ const all=site.editions.flatMap(e=>e.pages);
 const paths=new Set(all.map(p=>p.path));
 assert.equal(paths.size,all.length);
 assert.equal(sitemap.size,all.length);
+const image=await readFile(base+'bureau.png');
+assert.equal(image.toString('hex',0,8),'89504e470d0a1a0a');
+assert.equal(image.readUInt32BE(16),1200);
+assert.equal(image.readUInt32BE(20),630);
 const titles=new Set(), metas=new Set();
 const names=/\b(?:sky sports|tnt sports|espn|dazn|premier league|champions league|bundesliga|laliga|ekstraklasa|aggregateRating|m3u8?)\b|canal\+/i;
 for(const edition of site.editions) {
@@ -38,6 +42,12 @@ for(const edition of site.editions) {
   assert.equal(route?.dest,p.path==='/'?'/index.html':p.path+'.html');
   if(site.editions.length>1)for(const e of site.editions)assert(html.includes('hreflang="'+e.lang+'"')&&html.includes(site.origin+e.pages[idx].path+'"'));
   const graph=JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1])['@graph'];
+  assert(html.includes('property="og:url" content="'+canonical+'"'));
+  for(const key of ['property="og:image','name="twitter:image']){
+    assert(html.includes(key+'" content="'+site.origin+'/bureau.png"'));
+    assert(html.includes(key+':alt" content="Le Bureau'));
+  }
+  assert(graph.some(n=>n['@id']===canonical+'#page' && n.name===p.title));
   const article=graph.find(item=>item['@type']==='Article');
   if (article) assert.equal(article.dateModified,p.updated);
   const faq=graph.find(item=>item['@type']==='FAQPage');assert.equal(faq.mainEntity[0].name,p.question);

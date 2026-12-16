@@ -13,12 +13,12 @@
       "lang": "fr",
       "pages": [
         {
-          "title": "Choisir un abonnement de streaming",
+          "title": "Comment choisir un abonnement de streaming ?",
           "lead": "Avant de souscrire, identifiez le vendeur, calculez le coût sur votre durée réelle d’usage et retrouvez la procédure de résiliation.",
           "heading": "Lire l’offre dans le bon ordre",
           "body": "Commencez par l’entreprise qui facturera. Repérez ensuite la période d’engagement, le tarif après promotion et la date du premier paiement. Une promesse sur un programme sportif demande une confirmation territoriale auprès du service autorisé.",
-          "field": "Préparer sa décision",
-          "example": "Gardez une copie datée des conditions et le montant final du panier. Si deux offres semblent identiques, comparez ce qui reste payable en cas d’arrêt après le premier mois.",
+          "field": "Exemple de comparaison sur six mois",
+          "example": "Dans notre exemple fictif, deux mois à 5 €, puis quatre à 12 € et 6 € de mise en service coûtent 64 €. À 11 € par mois sans frais, une autre formule coûterait 66 €. L’écart de 2 € disparaît si la première impose six autres mois à 12 €, soit 136 € au total.",
           "question": "Comment comparer deux périodes différentes ?",
           "answer": "Utilisez la même date de départ et la même date de fin. Ajoutez les frais obligatoires et indiquez si le paiement est mensuel ou immédiat.",
           "path": "/",
@@ -26,7 +26,7 @@
             "fr"
           ],
           "description": "Avant de souscrire, identifiez le vendeur, calculez le coût sur votre durée réelle d’usage et retrouvez la procédure de résiliation.",
-          "updated": "2026-11-19"
+          "updated": "2026-12-16"
         },
         {
           "title": "Les dossiers avant et après l’achat",
@@ -34,7 +34,7 @@
           "heading": "Choisir sa pièce de référence",
           "body": "Le tarif d’une publicité peut expirer. Une facture fixe le montant d’une transaction. Un courriel de confirmation peut préciser la date de fin d’accès. Conservez chaque pièce avec sa fonction.",
           "field": "Reconstituer la chronologie",
-          "example": "Classez l’offre initiale, la preuve de paiement et la confirmation finale par date. En cas d’écart, revenez au document qui concerne précisément la période contestée.",
+          "example": "Par exemple, une commande du 8 mai peut annoncer une facturation le 15 de chaque mois. Si la résiliation demandée le 4 juin prend effet le 14 juin, comparez la confirmation au relevé du 15 juin. En cas d’écart, indiquez au vendeur les dates et la référence du contrat.",
           "question": "Une capture du prix suffit-elle ?",
           "answer": "Ajoutez la durée et les conditions associées. Deux montants identiques peuvent correspondre à des engagements très différents.",
           "path": "/dossiers",
@@ -42,7 +42,7 @@
             "fr"
           ],
           "description": "Préparez vos justificatifs et identifiez la pièce utile à chaque étape de l’abonnement.",
-          "updated": "2026-11-19"
+          "updated": "2026-12-16"
         },
         {
           "title": "Calculer le coût d’un engagement",
@@ -65,8 +65,8 @@
           "lead": "Une preuve exploitable identifie le contrat, la date de la demande, la réponse reçue et la fin de facturation annoncée.",
           "heading": "Suivre le parcours du vendeur",
           "body": "Retrouvez la confirmation d’origine pour identifier l’entité qui facture. Utilisez la procédure mentionnée au contrat. Conservez le récapitulatif de la demande et toute référence fournie.",
-          "field": "Vérifier le paiement suivant",
-          "example": "Ajoutez la date attendue de fin d’accès et le prochain relevé au dossier. Une suppression de l’application seule ne constitue pas un accusé de réception du vendeur.",
+          "field": "Exemple de demande écrite",
+          "example": "« Merci de confirmer la réception de ma demande du 4 juin pour le contrat A123. À quelles dates l’accès et la facturation prendront-ils fin ? Quel sera le montant du dernier paiement ? » Conservez la réponse avec la demande et comparez-la au relevé suivant. Supprimer l’application seule ne confirme aucune résiliation.",
           "question": "Une résiliation équivaut-elle à une rétractation ?",
           "answer": "Ce sont deux démarches différentes. Pour une transaction relevant du droit français, vérifiez les conditions et exceptions de la rétractation sur Service Public.",
           "path": "/dossiers/preuve-annulation",
@@ -74,15 +74,15 @@
             "fr"
           ],
           "description": "Une preuve exploitable identifie le contrat, la date de la demande, la réponse reçue et la fin de facturation annoncée.",
-          "updated": "2026-11-19"
+          "updated": "2026-12-16"
         },
         {
           "title": "Identifier l’éditeur avant de payer",
           "lead": "Retrouvez le nom de l’entité qui facture et vérifiez-le dans les conditions de vente, le panier et la confirmation de commande.",
           "heading": "Comparer trois emplacements",
           "body": "Relevez la raison sociale dans les mentions de l’éditeur. Vérifiez qui se présente comme vendeur au paiement et qui traite les questions sur le contrat. Une marque différente mérite une explication écrite.",
-          "field": "Documenter une incohérence",
-          "example": "Gardez le libellé exact et la date. Si le vendeur ne précise pas ses droits sur le programme dans votre pays, consultez une source officielle avant toute souscription. Un logo ne prouve pas une autorisation.",
+          "field": "Que demander si deux noms apparaissent ?",
+          "example": "Si le site affiche une marque et le panier une autre société, demandez par écrit qui conclut le contrat, émet la facture et reçoit la demande de résiliation. Conservez les deux noms et la réponse. Pour un programme précis, vérifiez aussi les droits de diffusion dans votre pays auprès du diffuseur.",
           "question": "Une boutique d’applications garantit-elle toute l’offre ?",
           "answer": "La présence d’un logiciel en boutique identifie un canal de distribution. Le vendeur et les conditions de l’abonnement demandent une vérification distincte.",
           "path": "/dossiers/verifier-editeur",
@@ -90,7 +90,7 @@
             "fr"
           ],
           "description": "Retrouvez le nom de l’entité qui facture et vérifiez-le dans les conditions de vente, le panier et la confirmation de commande.",
-          "updated": "2026-11-19"
+          "updated": "2026-12-16"
         },
         {
           "title": "Comment le Bureau compare une offre",
