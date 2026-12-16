@@ -27,6 +27,16 @@ const schemaFaq = p => ({'@type':'FAQPage','@id':faqId(p.path),mainEntity:[{'@ty
 const dateFmt = (lang, updated) => new Intl.DateTimeFormat(lang,{dateStyle:'long',timeZone:'UTC'}).format(new Date(updated+'T00:00:00Z'));
 const xml = s => '<?xml version="1.0" encoding="UTF-8"?>\n'+s+'\n';
 await rm(output,{recursive:true,force:true}); await mkdir(files,{recursive:true});
+const image=url('/bureau.png');
+const imageAlt='Le Bureau des abonnements · Guides pratiques sur le coût total, le vendeur et la résiliation';
+await put('bureau.png',await readFile('content/bureau.png'));
+function socialMeta(p,lang,isGuide){
+  const card={title:p.title,description:p.description,image,'image:alt':imageAlt};
+  const og={...card,type:isGuide?'article':'website',url:url(p.path),site_name:site.name,
+    locale:lang==='fr'?'fr_FR':lang.replace('-','_'),'image:type':'image/png','image:width':1200,'image:height':630};
+  return Object.entries(og).map(([k,v])=>'<meta property="og:'+k+'" content="'+escape(v)+'">').join('')+
+    Object.entries({card:'summary_large_image',...card}).map(([k,v])=>'<meta name="twitter:'+k+'" content="'+escape(v)+'">').join('');
+}
 const routes=[];
 const siteUrls=[];
 const sitemapRows=[];
@@ -50,11 +60,16 @@ for(const {lang,pages} of site.editions) {
     const crumbs=[...parents,p];
     const bread={'@type':'BreadcrumbList',itemListElement:crumbs.map((s,j)=>({'@type':'ListItem',position:j+1,name:s.title,item:url(s.path)}))};
     const graph=[schemaFaq(p)];
-    if(p===home) graph.push(org,{'@type':'WebSite',name:site.name,url:url(home.path),inLanguage:lang,publisher:{'@id':org['@id']}});
+    const website={'@type':'WebSite','@id':url(home.path)+'#website',name:site.name,url:url(home.path),inLanguage:lang,publisher:{'@id':org['@id']}};
+    graph.push(org,website);
+    const pageData={'@id':articleUrl+'#page',url:articleUrl,name:p.title,description:p.description,
+      inLanguage:lang,dateModified:p.updated,isPartOf:{'@id':website['@id']},hasPart:{'@id':faqId(p.path)},
+      primaryImageOfPage:{'@type':'ImageObject',url:image,width:1200,height:630}};
+    if(p!==desk && p!==hub) graph.push({'@type':'WebPage',...pageData});
     if(p!==home) graph.push(bread);
-    if(isGuide) graph.push({'@type':'Article',headline:p.title,description:p.description,dateModified:p.updated,datePublished:site.date+'T12:00:00+01:00',author:signature,publisher:org,inLanguage:lang,mainEntityOfPage:articleUrl,citation:p.sources.map(s=>site.sources[s][1])});
-    if(p===desk) graph.push({'@type':'AboutPage',url:articleUrl,about:org,author:signature});
-    if(p===hub) graph.push({'@type':'CollectionPage',url:articleUrl,hasPart:pages.slice(2,-1).map(a=>({'@type':'WebPage',url:url(a.path),name:a.title}))});
+    if(isGuide) graph.push({'@type':'Article',headline:p.title,description:p.description,dateModified:p.updated,datePublished:site.date+'T12:00:00+01:00',author:signature,publisher:{'@id':org['@id']},image,inLanguage:lang,mainEntityOfPage:{'@id':pageData['@id']},citation:p.sources.map(s=>site.sources[s][1])});
+    if(p===desk) graph.push({'@type':'AboutPage',...pageData,about:{'@id':org['@id']},author:signature});
+    if(p===hub) graph.push({'@type':'CollectionPage',...pageData,hasPart:[pageData.hasPart,...pages.slice(2,-1).map(a=>({'@type':'WebPage',url:url(a.path),name:a.title}))]});
     if(p.steps) graph.push({'@type':'HowTo',name:p.title,step:p.steps.map(text=>({'@type':'HowToStep',text}))});
     const altTags=alts.length>1?alts.map(([key,path])=>linkTag('alternate',url(path),' hreflang="'+key+'"')).join('')+linkTag('alternate',url(alts[0][1]),' hreflang="x-default"'):'';
     const langSwitch=alts.filter(([key])=>key!==lang).map(([key,path])=>anchor(path,label[key],' hreflang="'+key+'" lang="'+key+'"')).join('');
@@ -68,8 +83,8 @@ for(const {lang,pages} of site.editions) {
     const sources='<section class="sources"><h2>'+l.source+'</h2><ul>'+p.sources.map(s=>'<li>'+anchor(site.sources[s][1],site.sources[s][0])+'</li>').join('')+'</ul></section>';
     const related=(p===home?[hub,...pages.slice(2,-1)]:p===hub?pages.slice(2,-1):[hub,...pages.slice(2,-1).filter(a=>a!==p).slice(0,2)]);
     const links='<section class="library"><h2>'+(isGuide?l.read:l.contents)+'</h2><ul>'+related.map(a=>'<li>'+anchor(a.path,a.title)+'<span>'+escape(a.description)+'</span></li>').join('')+'</ul></section>';
-    const head='<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+escape(p.title)+'</title><meta name="description" content="'+escape(p.description)+'">'+(preview?'<meta name="robots" content="noindex, follow">':'')+linkTag('canonical',articleUrl)+altTags+linkTag('stylesheet','/styles.css')+schema(graph);
-    const body='<a class="skip" href="#main">'+l.skip+'</a><header class="mast">'+nav+'</header><main id="main" tabindex="-1">'+intro+(p===home||p===hub?links:'')+'<div class="columns"><article>'+details+faq+sources+'</article>'+(p===home||p===hub?'':links)+'</div></main><footer>'+anchor(home.path,site.name)+'<span>'+l.license+'</span>'+anchor(desk.path,l.desk)+anchor('https://wa.me/447307410512','WhatsApp +44 7307 410512')+'</footer>';
+    const head='<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+escape(p.title)+'</title><meta name="description" content="'+escape(p.description)+'">'+(preview?'<meta name="robots" content="noindex, follow">':'<meta name="robots" content="index, follow, max-image-preview:large">')+socialMeta(p,lang,isGuide)+linkTag('canonical',articleUrl)+altTags+linkTag('stylesheet','/styles.css')+schema(graph);
+    const body='<a class="skip" href="#main">'+l.skip+'</a><header class="mast">'+nav+'</header><main id="main" tabindex="-1">'+intro+(p===hub?links:'')+'<div class="columns"><article>'+details+faq+sources+'</article>'+(p===hub?'':links)+'</div></main><footer>'+anchor(home.path,site.name)+'<span>'+l.license+'</span>'+anchor(desk.path,l.desk)+anchor('https://wa.me/447307410512','WhatsApp +44 7307 410512')+'</footer>';
     const filename=p.path==='/'?'index.html':p.path.slice(1)+'.html';
     await put(filename,'<!doctype html><html lang="'+lang+'"><head>'+head+'</head><body class="'+styleId+'">'+body+'</body></html>\n');
     routes.push({src:'^'+p.path+'$',dest:'/'+filename});

@@ -3,7 +3,7 @@ import {readFile} from 'node:fs/promises';
 import {resolve,sep,extname} from 'node:path';
 const root=resolve('.vercel/output/static');
 const {routes}=JSON.parse(await readFile('.vercel/output/config.json','utf8'));
-const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.xml':'application/xml','.txt':'text/plain; charset=utf-8','.gz':'application/gzip'};
+const mime={'.png':'image/png','.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.xml':'application/xml','.txt':'text/plain; charset=utf-8','.gz':'application/gzip'};
 const server=createServer(async(req,res)=>{
  const requestUrl=new URL(req.url,'http://localhost');
  const path=requestUrl.pathname;
