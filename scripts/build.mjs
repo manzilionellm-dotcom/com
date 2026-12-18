@@ -24,7 +24,12 @@ async function put(path, value) {
 const linkTag = (rel, href, extra='') => '<link rel="'+rel+'" href="'+escape(href)+'"'+extra+'>';
 const schema = obj => '<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@graph':obj}).replace(/</g,'\\u003c')+'</script>';
 const faqId = (path) => url(path)+'#faq';
-const schemaFaq = p => ({'@type':'FAQPage','@id':faqId(p.path),mainEntity:[{'@type':'Question',name:p.question,acceptedAnswer:{'@type':'Answer',text:p.answer}}]});
+const schemaFaq = (path, entries) => ({
+  '@type':'FAQPage', '@id':faqId(path),
+  mainEntity:entries.map(({question,answer}) => ({
+    '@type':'Question', name:question, acceptedAnswer:{'@type':'Answer',text:answer}
+  }))
+});
 const dateFmt = (lang, updated) => new Intl.DateTimeFormat(lang,{dateStyle:'long',timeZone:'UTC'}).format(new Date(updated+'T00:00:00Z'));
 const xml = s => '<?xml version="1.0" encoding="UTF-8"?>\n'+s+'\n';
 await rm(output,{recursive:true,force:true}); await mkdir(files,{recursive:true});
@@ -46,7 +51,7 @@ const sitemapRows=[];
 const templates = ['folio','atlas','lab','bureau','studio'];
 const styleId=site.style;
 if (!templates.includes(styleId)) throw Error('Unknown editorial style');
-const org={'@type':'Organization','@id':site.origin+'/#publisher',name:site.name,url:site.origin+'/'};
+const org={'@type':'Organization','@id':site.origin+'/#publisher',name:site.name,url:site.origin+'/',areaServed:{'@type':'Country',name:'France'}};
 for(const {lang,pages} of site.editions) {
   const l=local[lang.slice(0,2)];
   const home=pages[0], hub=pages[1], desk=pages.at(-1);
@@ -62,7 +67,9 @@ for(const {lang,pages} of site.editions) {
     const parents=p===home?[]:(isGuide?[home,hub]:[home]);
     const crumbs=[...parents,p];
     const bread={'@type':'BreadcrumbList',itemListElement:crumbs.map((s,j)=>({'@type':'ListItem',position:j+1,name:s.title,item:url(s.path)}))};
-    const graph=[schemaFaq(p)];
+    // The home page gathers the practical questions from this edition's dossiers.
+    const questions=p===home ? pages.filter(page=>page!==desk) : [p];
+    const graph=[schemaFaq(p.path,questions)];
     const website={'@type':'WebSite','@id':url(home.path)+'#website',name:site.name,url:url(home.path),inLanguage:lang,publisher:{'@id':org['@id']}};
     graph.push(org,website);
     const pageData={'@id':articleUrl+'#page',url:articleUrl,name:p.title,description:p.description,
@@ -86,7 +93,9 @@ for(const {lang,pages} of site.editions) {
       '<tbody>'+[6,12].map(months=>'<tr><th scope="row">Exemple fictif · '+months+' mois</th><td>'+(2*5+(months-2)*12+6)+' €</td><td>'+(months*11)+' €</td></tr>').join('')+
       '</tbody></table><p>'+anchor('/dossiers/cout-engagement','Calculer le coût de son engagement')+'</p>' : '';
     const details='<section><h2>'+escape(p.heading)+'</h2><p>'+escape(p.body)+'</p>'+instructions+'</section><section class="example"><h2>'+escape(p.field)+'</h2><p>'+escape(p.example)+'</p>'+comparison+'</section>';
-    const faq='<section id="faq"><h2>'+l.faq+'</h2><h3>'+escape(p.question)+'</h3><p>'+escape(p.answer)+'</p></section>';
+    const faq='<section id="faq"><h2>'+(p===home?'Questions pratiques':l.faq)+'</h2>'+
+      questions.map(({question,answer})=>'<h3>'+escape(question)+'</h3><p>'+escape(answer)+'</p>').join('')+
+      '</section>';
     const sources='<section class="sources"><h2>'+l.source+'</h2><ul>'+p.sources.map(s=>'<li>'+anchor(site.sources[s][1],site.sources[s][0])+'</li>').join('')+'</ul></section>';
     const related=(p===home?[hub,...pages.slice(2,-1)]:p===hub?pages.slice(2,-1):[hub,...pages.slice(2,-1).filter(a=>a!==p).slice(0,2)]);
     const links='<section class="library"><h2>'+(isGuide?l.read:l.contents)+'</h2><ul>'+related.map(a=>'<li>'+anchor(a.path,a.title)+'<span>'+escape(a.description)+'</span></li>').join('')+'</ul></section>';
