@@ -75,7 +75,7 @@ for(const {lang,pages} of site.editions) {
     const pageData={'@id':articleUrl+'#page',url:articleUrl,name:p.title,description:p.description,
       inLanguage:lang,dateModified:p.updated,isPartOf:{'@id':website['@id']},hasPart:{'@id':faqId(p.path)},
       primaryImageOfPage:{'@type':'ImageObject',url:image,width:1200,height:630}};
-    if(p!==desk && p!==hub) graph.push({'@type':'WebPage',...pageData});
+    if(p!==desk && p!==hub) graph.push({'@type':'WebPage',...pageData,spatialCoverage:org.areaServed,...(p===home ? {datePublished:site.date} : {})});
     if(p!==home) graph.push(bread);
     if(isGuide) graph.push({'@type':'Article',headline:p.title,description:p.description,dateModified:p.updated,datePublished:site.date+'T12:00:00+01:00',author:signature,publisher:{'@id':org['@id']},image,inLanguage:lang,mainEntityOfPage:{'@id':pageData['@id']},citation:p.sources.map(s=>site.sources[s][1])});
     if(p===desk) graph.push({'@type':'AboutPage',...pageData,about:{'@id':org['@id']},author:signature});
