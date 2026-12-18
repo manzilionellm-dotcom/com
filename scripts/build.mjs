@@ -111,7 +111,12 @@ const bots=['Googlebot','Bingbot','OAI-SearchBot','ChatGPT-User','PerplexityBot'
 const agents=bots.filter(b=>!['GPTBot','ClaudeBot'].includes(b)).map(b=>'User-agent: '+b).join('\n');
 await put('robots.txt','User-agent: GPTBot\nUser-agent: ClaudeBot\nDisallow: /\n\n'+agents+'\n'+(preview?'Disallow: /':'Allow: /\nDisallow: /api/\nDisallow: /admin/')+'\n'+(preview?'':'Sitemap: '+url('/sitemap.xml'))+'\n');
 await put('llms.txt','# '+site.name+'\n\n'+site.editions.map(e=>'> '+e.pages[0].lead+'\n\n## '+label[e.lang]+'\n\n'+e.pages.map(p=>'- ['+p.title+']('+url(p.path)+'): '+p.description).join('\n')).join('\n\n')+"\n\n## Comparaison à tarifs constants\n\n- Exemple fictif sur six mois, frais inclus : A 64 €, B 66 €.\n- Exemple fictif sur douze mois, frais inclus : A 136 €, B 132 €.\n\n## Optional\n\n- [Sitemap](https://bestiptv-vip.com/sitemap.xml)\n");
-await buildFireTvHelp({origin: site.origin, preview, put, sitemapRows});
+const guides = await buildFireTvHelp({origin: site.origin, preview, put, sitemapRows});
+if (!preview) {
+  const articles = site.editions.flatMap(edition => edition.pages.map(page =>
+    '## [' + page.title + '](' + url(page.path) + ')\n\n' + page.lead));
+  await put('llms-full.txt', ['# ' + site.name, ...articles, '## Aide Fire TV', guides.join('\n')].join('\n\n') + '\n');
+}
 const sitemap=xml('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">'+sitemapRows.join('\n')+'</urlset>');
 await put('sitemap.xml',sitemap); await put('sitemap.xml.gz',gzipSync(sitemap));
 await put(site.indexNowKey+'.txt',site.indexNowKey+'\n');

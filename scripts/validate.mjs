@@ -74,4 +74,10 @@ const robots=await read('robots.txt');
 for(const agent of ['Googlebot','Bingbot','OAI-SearchBot','ChatGPT-User','PerplexityBot','Claude-SearchBot','Claude-User','Perplexity-User'])assert(robots.includes('User-agent: '+agent+'\n'));
 assert.equal((await read(site.indexNowKey+'.txt')).trim(),site.indexNowKey);
 assert((await read('llms.txt')).includes(site.origin));
+if (process.env.VERCEL_ENV !== 'preview') {
+  const full = await read('llms-full.txt');
+  assert.notEqual(full, await read('llms.txt'));
+  const links = Array.from(full.matchAll(/\]\((https:[^)]+)\)/g), m=>m[1]);
+  assert.deepEqual(links.sort(), [...sitemap].sort());
+}
 console.log('Passed editorial, routing, structured-data, sitemap, language and crawler checks on '+all.length+' pages.');
