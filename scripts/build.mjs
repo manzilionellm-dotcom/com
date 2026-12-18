@@ -86,7 +86,13 @@ for(const {lang,pages} of site.editions) {
     const nav=[anchor(home.path,site.name,' class="brand"'),'<nav aria-label="'+l.guides+'">'+anchor(hub.path,l.guides)+anchor(desk.path,l.desk)+langSwitch+'</nav>'].join('');
     const trail=parents.length?'<nav class="crumb" aria-label="'+({en:'Breadcrumbs',fr:'Fil d’Ariane',pl:'Ścieżka strony'}[lang.slice(0,2)])+'">'+parents.map(c=>anchor(c.path,c===home?l.home:c.title)).join(' <span aria-hidden="true">/</span> ')+'</nav>':'';
     const stamp='<div class="stamp"><span>'+l.by+' · '+anchor(desk.path,'Codex')+'</span><span>'+l.date+' · <time datetime="'+p.updated+'">'+dateFmt(lang,p.updated)+'</time></span></div>';
-    const intro='<header class="intro">'+trail+'<h1>'+escape(p.title)+'</h1><p class="lead">'+escape(p.lead)+'</p>'+stamp+'</header>';
+    const help=p===home && lang==='fr' ? '<div class="intro-help">'+
+      anchor(whatsapp,'Poser une question sur WhatsApp',' class="ask"')+
+      anchor('/dossiers/preuve-annulation','Garder une preuve de résiliation')+
+      '<details id="confidentialite"><summary>Confidentialité sur WhatsApp</summary>'+
+      '<p>Le bouton ouvre une conversation avec le +44 7307 410512 sur WhatsApp. Vous décidez quand envoyer votre message. Décrivez votre question sans transmettre de mot de passe, de code de connexion, de coordonnées bancaires ni de copie de contrat.</p>'+
+      anchor('https://www.whatsapp.com/legal/privacy-policy','Politique de confidentialité de WhatsApp')+'</details></div>' : '';
+    const intro='<header class="intro">'+trail+'<h1>'+escape(p.title)+'</h1><p class="lead">'+escape(p.lead)+'</p>'+help+stamp+'</header>';
     const instructions=p.steps?'<ol class="steps">'+p.steps.map(step=>'<li>'+escape(step)+'</li>').join('')+'</ol>':'';
     const comparison=p===home ? '<table class="comparison"><caption>Exemple fictif · coût total avec frais</caption>'+
       '<thead><tr><th scope="col">Durée</th><th scope="col">A</th><th scope="col">B</th></tr></thead>'+
