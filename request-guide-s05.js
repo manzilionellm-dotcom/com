@@ -140,7 +140,11 @@ function renderRequestGuide(c, mount, destination, css, demo = false) {
   }
   return () => {};
 }
+// The footer is still being parsed when the home guide runs.
+const contact = document.currentScript?.dataset.contact;
 function requestDestination() {
+  const match = contact?.match(/^https:\/\/wa\.me\/([1-9][0-9]{6,14})$/);
+  if (match) return match[1];
   const phones = new Set();
   for (const link of document.querySelectorAll('a[href^="https://wa.me/"], a[href^="https://api.whatsapp.com/"]')) {
     if (link.closest('#iptv-request-mount')) continue;
@@ -190,7 +194,7 @@ function startRequestGuide(c, css) {
     window.addEventListener('pageshow',queueCheck);
   }
 }
-if (document.readyState === 'loading') {
+if (!contact && document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded',() => startRequestGuide(config,styles),{once:true});
 } else {
   startRequestGuide(config,styles);
