@@ -15,8 +15,18 @@ export async function fireTvPaths() {
 export async function buildFireTvHelp({origin, preview, put, sitemapRows}) {
   const stylesheet = directory + '/guides.css';
   await put(stylesheet, await readFile('static/' + stylesheet));
+  const entries = [];
   for (const path of await fireTvPaths()) {
-    const source = await readFile('static' + path, 'utf8');
+    const original = await readFile('static' + path, 'utf8');
+    const title = original.match(/<title>([^<]+)<\/title>/)?.[1];
+    const description = original.match(/<meta name="description" content="([^"]+)"/)?.[1];
+    assert(title && description, 'Missing metadata for ' + path);
+    const heading = title.length > 65 ? title.replace(/ \| Le Bureau des abonnements$/, '') : title;
+    const compact = description.replace(/^Le Bureau des abonnements · /, '');
+    const summary = compact.length <= 160 ? compact : compact.replace(/^.*?(?: — |\? )/, '');
+    const source = original.replace('<title>' + title + '</title>', '<title>' + heading + '</title>')
+      .replace('name="description" content="' + description + '"', 'name="description" content="' + summary + '"');
+    entries.push('- [' + heading + '](' + origin + path + ') — ' + summary);
     assert(source.includes('rel="canonical" href="' + origin + path + '"'), 'Invalid canonical for ' + path);
     assert(source.includes('rel="stylesheet" href="/' + stylesheet + '"'), 'Missing stylesheet for ' + path);
     assert(source.includes(robots), 'Check indexing policy for ' + path);
@@ -24,4 +34,5 @@ export async function buildFireTvHelp({origin, preview, put, sitemapRows}) {
     await put(path.slice(1), html);
     sitemapRows.push('<url><loc>' + origin + path + '</loc></url>');
   }
+  return entries;
 }

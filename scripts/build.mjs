@@ -29,6 +29,7 @@ const dateFmt = (lang, updated) => new Intl.DateTimeFormat(lang,{dateStyle:'long
 const xml = s => '<?xml version="1.0" encoding="UTF-8"?>\n'+s+'\n';
 await rm(output,{recursive:true,force:true}); await mkdir(files,{recursive:true});
 const image=url('/bureau.png');
+const whatsapp='https://wa.me/447307410512';
 const imageAlt='Le Bureau des abonnements · Guides pratiques sur le coût total, le vendeur et la résiliation';
 await put('request-guide-s05.js',await readFile('request-guide-s05.js','utf8'));
 await put('bureau.png',await readFile('content/bureau.png'));
@@ -89,10 +90,15 @@ for(const {lang,pages} of site.editions) {
     const sources='<section class="sources"><h2>'+l.source+'</h2><ul>'+p.sources.map(s=>'<li>'+anchor(site.sources[s][1],site.sources[s][0])+'</li>').join('')+'</ul></section>';
     const related=(p===home?[hub,...pages.slice(2,-1)]:p===hub?pages.slice(2,-1):[hub,...pages.slice(2,-1).filter(a=>a!==p).slice(0,2)]);
     const links='<section class="library"><h2>'+(isGuide?l.read:l.contents)+'</h2><ul>'+related.map(a=>'<li>'+anchor(a.path,a.title)+'<span>'+escape(a.description)+'</span></li>').join('')+'</ul></section>';
-    const head='<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+escape(p.title)+'</title><meta name="description" content="'+escape(p.description)+'">'+(preview?'<meta name="robots" content="noindex, follow">':'<meta name="robots" content="index, follow, max-image-preview:large">')+socialMeta(p,lang,isGuide)+linkTag('canonical',articleUrl)+altTags+linkTag('stylesheet','/styles.css')+schema(graph);
-    const body='<a class="skip" href="#main">'+l.skip+'</a><header class="mast">'+nav+'</header><main id="main" tabindex="-1">'+intro+(p===hub?links:'')+'<div class="columns"><article>'+details+faq+sources+'</article>'+(p===hub?'':links)+'</div></main><footer>'+anchor(home.path,site.name)+'<span>'+l.license+'</span>'+anchor(desk.path,l.desk)+anchor('https://wa.me/447307410512','WhatsApp +44 7307 410512')+'</footer>';
+    // Mount the home guide before the browser lays out the article columns.
+    const guide = p.path === '/'
+      ? '<script src="/request-guide-s05.js" data-contact="'+escape(whatsapp)+'"></script>'
+      : '';
+    const preload = guide ? linkTag('preload','/request-guide-s05.js',' as="script"') : '';
+    const head='<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+escape(p.title)+'</title><meta name="description" content="'+escape(p.description)+'">'+(preview?'<meta name="robots" content="noindex, follow">':'<meta name="robots" content="index, follow, max-image-preview:large">')+socialMeta(p,lang,isGuide)+linkTag('canonical',articleUrl)+altTags+linkTag('stylesheet','/styles.css')+preload+linkTag('icon','/bureau.png',' type="image/png"')+schema(graph);
+    const body='<a class="skip" href="#main">'+l.skip+'</a><header class="mast">'+nav+'</header><main id="main" tabindex="-1">'+intro+guide+(p===hub?links:'')+'<div class="columns"><article>'+details+faq+sources+'</article>'+(p===hub?'':links)+'</div></main><footer>'+anchor(home.path,site.name)+'<span>'+l.license+'</span>'+anchor(desk.path,l.desk)+anchor(whatsapp,'WhatsApp +44 7307 410512')+'</footer>';
     const filename=p.path==='/'?'index.html':p.path.slice(1)+'.html';
-    await put(filename,'<!doctype html><html lang="'+lang+'"><head>'+head+'</head><body class="'+styleId+'">'+body+(filename==='index.html'?'<script defer src="/request-guide-s05.js"></script>':'')+'</body></html>\n');
+    await put(filename,'<!doctype html><html lang="'+lang+'"><head>'+head+'</head><body class="'+styleId+'">'+body+'</body></html>\n');
     routes.push({src:'^'+p.path+'$',dest:'/'+filename});
     if(p.path!=='/') routes.push({src:'^'+p.path+'/$',status:308,headers:{Location:p.path}});
     // Prevent a second indexable copy at the physical file address.
@@ -111,7 +117,12 @@ const bots=['Googlebot','Bingbot','OAI-SearchBot','ChatGPT-User','PerplexityBot'
 const agents=bots.filter(b=>!['GPTBot','ClaudeBot'].includes(b)).map(b=>'User-agent: '+b).join('\n');
 await put('robots.txt','User-agent: GPTBot\nUser-agent: ClaudeBot\nDisallow: /\n\n'+agents+'\n'+(preview?'Disallow: /':'Allow: /\nDisallow: /api/\nDisallow: /admin/')+'\n'+(preview?'':'Sitemap: '+url('/sitemap.xml'))+'\n');
 await put('llms.txt','# '+site.name+'\n\n'+site.editions.map(e=>'> '+e.pages[0].lead+'\n\n## '+label[e.lang]+'\n\n'+e.pages.map(p=>'- ['+p.title+']('+url(p.path)+'): '+p.description).join('\n')).join('\n\n')+"\n\n## Comparaison à tarifs constants\n\n- Exemple fictif sur six mois, frais inclus : A 64 €, B 66 €.\n- Exemple fictif sur douze mois, frais inclus : A 136 €, B 132 €.\n\n## Optional\n\n- [Sitemap](https://bestiptv-vip.com/sitemap.xml)\n");
-await buildFireTvHelp({origin: site.origin, preview, put, sitemapRows});
+const guides = await buildFireTvHelp({origin: site.origin, preview, put, sitemapRows});
+if (!preview) {
+  const articles = site.editions.flatMap(edition => edition.pages.map(page =>
+    '## [' + page.title + '](' + url(page.path) + ')\n\n' + page.lead));
+  await put('llms-full.txt', ['# ' + site.name, ...articles, '## Aide Fire TV', guides.join('\n')].join('\n\n') + '\n');
+}
 const sitemap=xml('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">'+sitemapRows.join('\n')+'</urlset>');
 await put('sitemap.xml',sitemap); await put('sitemap.xml.gz',gzipSync(sitemap));
 await put(site.indexNowKey+'.txt',site.indexNowKey+'\n');
