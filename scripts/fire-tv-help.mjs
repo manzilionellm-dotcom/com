@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {readFile, readdir} from 'node:fs/promises';
 
 const directory = 'aide-fire-tv';
+export const comparisonPath = '/aide-fire-tv/choisir-un-lecteur-iptv-pour-fire-stick.html';
 const robots = '<meta name="robots" content="index,follow">';
 
 // These self-contained guides keep their public .html paths. The filesystem
@@ -24,7 +25,10 @@ export async function buildFireTvHelp({origin, preview, put, sitemapRows}) {
     const heading = title.length > 65 ? title.replace(/ \| Le Bureau des abonnements$/, '') : title;
     const compact = description.replace(/^Le Bureau des abonnements · /, '');
     const summary = compact.length <= 160 ? compact : compact.replace(/^.*?(?: — |\? )/, '');
-    const source = original.replace('<title>' + title + '</title>', '<title>' + heading + '</title>')
+    const navigation = original.includes('href="/dossiers"') ? original :
+      original.replace('</main>', '</main><p class="wrap"><a href="/dossiers">Retour aux dossiers</a></p>');
+    const source = navigation.replace('<summary>☰  Les 40 guides</summary>',
+      '<summary>Sommaire des 40 guides</summary>').replace('<title>' + title + '</title>', '<title>' + heading + '</title>')
       .replace('name="description" content="' + description + '"', 'name="description" content="' + summary + '"');
     entries.push('- [' + heading + '](' + origin + path + ') — ' + summary);
     assert(source.includes('rel="canonical" href="' + origin + path + '"'), 'Invalid canonical for ' + path);

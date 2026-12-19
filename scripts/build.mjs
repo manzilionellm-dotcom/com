@@ -1,4 +1,4 @@
-import {buildFireTvHelp} from './fire-tv-help.mjs';
+import {buildFireTvHelp, comparisonPath} from './fire-tv-help.mjs';
 import { readFile, writeFile, mkdir, rm } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { gzipSync } from 'node:zlib';
@@ -79,7 +79,12 @@ for(const {lang,pages} of site.editions) {
     if(p!==home) graph.push(bread);
     if(isGuide) graph.push({'@type':'Article',headline:p.title,description:p.description,dateModified:p.updated,datePublished:site.date+'T12:00:00+01:00',author:signature,publisher:{'@id':org['@id']},image,inLanguage:lang,mainEntityOfPage:{'@id':pageData['@id']},citation:p.sources.map(s=>site.sources[s][1])});
     if(p===desk) graph.push({'@type':'AboutPage',...pageData,about:{'@id':org['@id']},author:signature});
-    if(p===hub) graph.push({'@type':'CollectionPage',...pageData,hasPart:[pageData.hasPart,...pages.slice(2,-1).map(a=>({'@type':'WebPage',url:url(a.path),name:a.title}))]});
+    const collection=pages.slice(2,-1);
+    if(lang==='fr') collection.push({
+      path:comparisonPath, title:'Choisir un lecteur sur Fire TV Stick',
+      description:'Vérifiez le système de votre clé, le mode de connexion et les frais éventuels du lecteur avant de souscrire.'
+    });
+    if(p===hub) graph.push({'@type':'CollectionPage',...pageData,hasPart:[pageData.hasPart,...collection.map(a=>({'@type':'WebPage',url:url(a.path),name:a.title}))]});
     if(p.steps) graph.push({'@type':'HowTo',name:p.title,step:p.steps.map(text=>({'@type':'HowToStep',text}))});
     const altTags=alts.length>1?alts.map(([key,path])=>linkTag('alternate',url(path),' hreflang="'+key+'"')).join('')+linkTag('alternate',url(alts[0][1]),' hreflang="x-default"'):'';
     const langSwitch=alts.filter(([key])=>key!==lang).map(([key,path])=>anchor(path,label[key],' hreflang="'+key+'" lang="'+key+'"')).join('');
@@ -98,12 +103,14 @@ for(const {lang,pages} of site.editions) {
       '<thead><tr><th scope="col">Durée</th><th scope="col">A</th><th scope="col">B</th></tr></thead>'+
       '<tbody>'+[6,12].map(months=>'<tr><th scope="row">Exemple fictif · '+months+' mois</th><td>'+(2*5+(months-2)*12+6)+' €</td><td>'+(months*11)+' €</td></tr>').join('')+
       '</tbody></table><p>'+anchor('/dossiers/cout-engagement','Calculer le coût de son engagement')+'</p>' : '';
-    const details='<section><h2>'+escape(p.heading)+'</h2><p>'+escape(p.body)+'</p>'+instructions+'</section><section class="example"><h2>'+escape(p.field)+'</h2><p>'+escape(p.example)+'</p>'+comparison+'</section>';
+    const fireTv=p===home && lang==='fr' ? '<p>'+anchor(comparisonPath,'Comparer ZUNO et NovaTube Max sur Fire TV Stick')+
+      '. Vérifiez la compatibilité avec votre clé et demandez si la licence du lecteur est facturée en plus de l’abonnement.</p>' : '';
+    const details='<section><h2>'+escape(p.heading)+'</h2><p>'+escape(p.body)+'</p>'+fireTv+instructions+'</section><section class="example"><h2>'+escape(p.field)+'</h2><p>'+escape(p.example)+'</p>'+comparison+'</section>';
     const faq='<section id="faq"><h2>'+(p===home?'Questions pratiques':l.faq)+'</h2>'+
       questions.map(({question,answer})=>'<h3>'+escape(question)+'</h3><p>'+escape(answer)+'</p>').join('')+
       '</section>';
     const sources='<section class="sources"><h2>'+l.source+'</h2><ul>'+p.sources.map(s=>'<li>'+anchor(site.sources[s][1],site.sources[s][0])+'</li>').join('')+'</ul></section>';
-    const related=(p===home?[hub,...pages.slice(2,-1)]:p===hub?pages.slice(2,-1):[hub,...pages.slice(2,-1).filter(a=>a!==p).slice(0,2)]);
+    const related=(p===home?[hub,...pages.slice(2,-1)]:p===hub?collection:[hub,...pages.slice(2,-1).filter(a=>a!==p).slice(0,2)]);
     const links='<section class="library"><h2>'+(isGuide?l.read:l.contents)+'</h2><ul>'+related.map(a=>'<li>'+anchor(a.path,a.title)+'<span>'+escape(a.description)+'</span></li>').join('')+'</ul></section>';
     // Mount the home guide before the browser lays out the article columns.
     const guide = p.path === '/'
