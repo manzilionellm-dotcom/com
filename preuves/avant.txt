@@ -1,0 +1,6 @@
+
+> test
+> node scripts/build.mjs && node scripts/validate.mjs
+
+Le Bureau des abonnements · 46 pages · 0 withdrawn paths
+Passed editorial, routing, structured-data, sitemap, language and crawler checks on 6 pages.

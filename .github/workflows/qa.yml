@@ -12,7 +12,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node scripts/build.mjs && node scripts/validate.mjs
+      - run: npm ci
+      - run: npm test
       - name: Verify source recovery bundle
         run: node scripts/backup.mjs backup/pre-reconstruction-20261119-d31507ba
       - uses: actions/upload-artifact@v4

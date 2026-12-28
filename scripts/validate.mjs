@@ -1,4 +1,5 @@
-import {fireTvPaths} from './fire-tv-help.mjs';
+import {internalLinks, crawl} from './navigation.mjs';
+import {comparisonPath, fireTvPaths} from './fire-tv-help.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {gunzipSync} from 'node:zlib';
@@ -17,9 +18,22 @@ const fireTvHelp = await fireTvPaths();
 assert.equal(sitemap.size, all.length + fireTvHelp.length);
 for (const path of fireTvHelp) {
   assert(!paths.has(path) && !withdrawn.includes(path), 'Conflicting Fire TV path: ' + path);
-  paths.add(path);
   assert(sitemap.has(site.origin + path), 'Missing Fire TV guide in sitemap: ' + path);
   assert((await read(path.slice(1))).includes('rel="canonical" href="' + site.origin + path + '"'), path);
+}
+const targets = new Set([...paths, ...fireTvHelp]);
+const graphLinks = new Map();
+for (const path of targets) {
+  const file = path === '/' ? 'index.html' : path.slice(1) + (paths.has(path) ? '.html' : '');
+  const links = internalLinks(await read(file), path, site.origin, targets, routes);
+  if (!paths.has(path)) assert(links.has('/dossiers'), 'Missing return link: ' + path);
+  graphLinks.set(path, links);
+}
+for (const start of ['/', '/dossiers']) {
+  console.log(crawl(graphLinks, start, fireTvHelp, sitemap, site.origin));
+}
+for (const guide of fireTvHelp) {
+  if (guide !== comparisonPath) assert(graphLinks.get(comparisonPath).has(guide), guide);
 }
 const image=await readFile(base+'bureau.png');
 assert.equal(image.toString('hex',0,8),'89504e470d0a1a0a');
@@ -60,9 +74,6 @@ for(const edition of site.editions) {
   if (article) assert.equal(article.dateModified,p.updated);
   const faq=graph.find(item=>item['@type']==='FAQPage');assert.equal(faq.mainEntity[0].name,p.question);
   assert(html.includes('<h3>')&&html.includes('id="faq"'));
-  for(const m of html.matchAll(/<a href="([^"]+)"/g)){
-   if(m[1].startsWith('/'))assert(paths.has(m[1]),m[1]);
-  }
  }
 }
 for(const path of withdrawn){

@@ -89,3 +89,16 @@ li:has(:checked) span{color:#486460}
 .theme-indigo{--accent:#4a5082;--light:#eeeffb}
 .theme-green{--accent:#336744;--light:#e8f4e8}
 .theme-clay{--accent:#8e4530;--light:#fbede7}
+
+.choice{width:100%;border-collapse:collapse;font-size:.95rem;text-align:left;line-height:1.45}
+.choice caption{text-align:left;font-weight:700;margin-bottom:.75rem}
+.choice th,.choice td{padding:.65rem .35rem;border-bottom:1px solid var(--rule);vertical-align:top;overflow-wrap:anywhere}
+.choice thead{background:var(--light)}
+.bar summary::after{content:"▾"}
+.bar details[open] summary::after{transform:rotate(180deg)}
+.bar summary:focus-visible,.toc a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media(max-width:480px){
+  .bar{flex-wrap:wrap;position:relative}
+  .toc{top:100%;left:0;right:0}
+  .choice{font-size:.875rem}
+}
